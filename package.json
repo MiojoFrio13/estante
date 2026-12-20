@@ -1,0 +1,16 @@
+{
+  "name": "estante",
+  "version": "0.1.0",
+  "description": "Interface nova e simples para a biblioteca do Calibre: adicionar, converter e enviar livros ao Kindle.",
+  "main": "main.js",
+  "license": "GPL-3.0",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^39.8.10"
+  },
+  "allowScripts": {
+    "electron@39.8.10": true
+  }
+}

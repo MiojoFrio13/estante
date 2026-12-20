@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <title>Estante</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <!-- Barra lateral -->
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">❦</span>
+        <span class="brand-name">Estante</span>
+      </div>
+
+      <button class="btn btn-primary btn-block" id="btnAdd">
+        <span aria-hidden="true">＋</span> Adicionar livros
+      </button>
+
+      <nav class="nav" aria-label="Filtros">
+        <button class="nav-item is-active" data-filter="all">
+          <span>Todos os livros</span><span class="count" id="cAll">0</span>
+        </button>
+        <button class="nav-item" data-filter="ready">
+          <span>Prontos para o Kindle</span><span class="count" id="cReady">0</span>
+        </button>
+        <button class="nav-item" data-filter="needs">
+          <span>Precisam converter</span><span class="count" id="cNeeds">0</span>
+        </button>
+        <button class="nav-item" data-filter="recent">
+          <span>Adicionados recentemente</span><span class="count" id="cRecent">0</span>
+        </button>
+      </nav>
+
+      <div class="kindle-card" id="kindleCard" aria-live="polite">
+        <div class="kindle-dot" id="kindleDot"></div>
+        <div>
+          <div class="kindle-title" id="kindleTitle">Kindle não conectado</div>
+          <div class="kindle-sub" id="kindleSub">Conecte por cabo ou use o Send to Kindle.</div>
+        </div>
+      </div>
+
+      <button class="lib-path" id="btnLibrary" title="Trocar biblioteca">
+        <span class="lib-label">Biblioteca</span>
+        <span class="lib-value" id="libPath">—</span>
+      </button>
+    </aside>
+
+    <!-- Conteúdo -->
+    <main class="main">
+      <header class="topbar">
+        <div class="search">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input id="search" type="search" placeholder="Buscar por título, autor ou série…  (Ctrl+K)" aria-label="Buscar livros" autocomplete="off">
+        </div>
+        <div class="sort">
+          <label for="sort" class="sr-only">Ordenar</label>
+          <select id="sort">
+            <option value="added">Mais recentes</option>
+            <option value="title">Título (A–Z)</option>
+            <option value="author">Autor (A–Z)</option>
+          </select>
+        </div>
+      </header>
+
+      <div class="banner" id="banner" hidden role="alert">
+        <span id="bannerText"></span>
+        <button class="btn btn-ghost btn-sm" id="bannerRetry">Tentar de novo</button>
+      </div>
+
+      <section class="content" id="content">
+        <h1 class="view-title" id="viewTitle">Todos os livros</h1>
+        <div class="grid" id="grid" role="list"></div>
+        <div class="empty" id="empty" hidden>
+          <div class="empty-art" aria-hidden="true">📚</div>
+          <h2 id="emptyTitle">Sua estante está vazia</h2>
+          <p id="emptyText">Arraste livros para esta janela ou clique em <b>Adicionar livros</b>.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Painel de detalhes -->
+    <aside class="drawer" id="drawer" aria-hidden="true" aria-label="Detalhes do livro">
+      <button class="drawer-close" id="drawerClose" aria-label="Fechar detalhes">✕</button>
+      <div class="drawer-body" id="drawerBody"></div>
+    </aside>
+  </div>
+
+  <!-- Arrastar e soltar -->
+  <div class="dropzone" id="dropzone" hidden>
+    <div class="dropzone-inner">
+      <div class="dropzone-icon" aria-hidden="true">⤓</div>
+      <div>Solte para adicionar à estante</div>
+    </div>
+  </div>
+
+  <!-- Fila de tarefas e avisos -->
+  <div class="tray" id="tray" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
