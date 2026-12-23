@@ -22,6 +22,17 @@ function saveSettings(s) {
   fs.writeFileSync(settingsFile(), JSON.stringify(s, null, 2));
 }
 
+// ---------- Links guardados: [{ id, url, name }] ----------
+const linksFile = () => path.join(app.getPath('userData'), 'links.json');
+function loadLinks() {
+  if (!fs.existsSync(linksFile())) return [];
+  return JSON.parse(fs.readFileSync(linksFile(), 'utf8'));
+}
+function saveLinks(list) {
+  fs.mkdirSync(path.dirname(linksFile()), { recursive: true });
+  fs.writeFileSync(linksFile(), JSON.stringify(list, null, 2));
+}
+
 function libraryPath() {
   const s = loadSettings();
   if (s.library && fs.existsSync(path.join(s.library, 'metadata.db'))) return s.library;
@@ -228,6 +239,13 @@ function registerIpc(win) {
     await calibredb(['add', ...list]);
     const added = Math.max(0, (await count()) - before);
     return { added, skipped: Math.max(0, list.length - added) };
+  }));
+
+  ipcMain.handle('links', wrap(async () => loadLinks()));
+  ipcMain.handle('saveLinks', wrap(async (_e, list) => saveLinks(list)));
+  ipcMain.handle('openLink', wrap(async (_e, url) => {
+    if (!/^https?:\/\//i.test(url)) throw new Error('Esse link não é de um site.');
+    await shell.openExternal(url);
   }));
 
   ipcMain.handle('convert', wrap(async (_e, id, target) => {

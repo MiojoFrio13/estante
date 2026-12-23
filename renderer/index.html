@@ -32,6 +32,9 @@
         <button class="nav-item" data-filter="recent">
           <span>Adicionados recentemente</span><span class="count" id="cRecent">0</span>
         </button>
+        <button class="nav-item nav-links" data-filter="links">
+          <span>Links para baixar</span><span class="count" id="cLinks">0</span>
+        </button>
       </nav>
 
       <div class="kindle-card" id="kindleCard" aria-live="polite">
@@ -72,6 +75,22 @@
 
       <section class="content" id="content">
         <h1 class="view-title" id="viewTitle">Todos os livros</h1>
+        <div class="links" id="links" hidden>
+          <form class="link-form" id="linkForm">
+            <div class="field field-url">
+              <label for="linkUrl">Link</label>
+              <input id="linkUrl" placeholder="Cole o link aqui" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="field">
+              <label for="linkName">Nome (opcional)</label>
+              <input id="linkName" autocomplete="off">
+            </div>
+            <button class="btn btn-primary" type="submit" id="linkSubmit">Guardar</button>
+            <button class="btn btn-ghost" type="button" id="linkCancel" hidden>Cancelar</button>
+          </form>
+          <p class="link-empty" id="linkEmpty">Nenhum link guardado ainda. Os que você guardar ficam aqui e abrem no navegador com um clique.</p>
+          <ul class="link-list" id="linkList"></ul>
+        </div>
         <div class="grid" id="grid" role="list"></div>
         <div class="empty" id="empty" hidden>
           <div class="empty-art" aria-hidden="true">📚</div>

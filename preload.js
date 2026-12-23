@@ -11,6 +11,9 @@ contextBridge.exposeInMainWorld('estante', {
   read: (id) => ipcRenderer.invoke('read', id),
   openFolder: (id) => ipcRenderer.invoke('openFolder', id),
   pickLibrary: () => ipcRenderer.invoke('pickLibrary'),
+  links: () => ipcRenderer.invoke('links'),
+  saveLinks: (list) => ipcRenderer.invoke('saveLinks', list),
+  openLink: (url) => ipcRenderer.invoke('openLink', url),
   pathFor: (file) => webUtils.getPathForFile(file),
   onJob: (cb) => ipcRenderer.on('job', (_e, d) => cb(d)),
   onKindle: (cb) => ipcRenderer.on('kindle', (_e, d) => cb(d))

@@ -15,6 +15,8 @@ const state = {
   kindle: null,
   busy: new Map(), // bookId -> {pct,msg,target}
   loading: true,
+  links: [],
+  editingLink: null,
 };
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -85,8 +87,14 @@ function render() {
   $('#cNeeds').textContent = all.filter(b => !isReady(b)).length;
   $('#cRecent').textContent = all.filter(isRecent).length;
 
-  const titles = { all: 'Todos os livros', ready: 'Prontos para o Kindle', needs: 'Precisam converter', recent: 'Adicionados recentemente' };
+  const titles = { all: 'Todos os livros', ready: 'Prontos para o Kindle', needs: 'Precisam converter', recent: 'Adicionados recentemente', links: 'Links para baixar' };
   $('#viewTitle').textContent = titles[state.filter];
+
+  const onLinks = state.filter === 'links';
+  $('#links').hidden = !onLinks;
+  $('#grid').hidden = onLinks;
+  $('.topbar').hidden = onLinks;
+  if (onLinks) { $('#empty').hidden = true; return; }
 
   const grid = $('#grid');
   if (state.loading) {
@@ -260,6 +268,70 @@ async function addBooks(files) {
   await load();
 }
 
+// ---------- Links guardados ----------
+// Aceita "site.com" sem o https://. Devolve null se não for um link.
+function cleanUrl(text) {
+  const t = text.trim();
+  if (!t || /\s/.test(t)) return null;
+  try {
+    const u = new URL(/^[a-z][a-z\d+.-]*:\/\//i.test(t) ? t : `https://${t}`);
+    return /^https?:$/.test(u.protocol) && u.hostname.includes('.') ? u.href : null;
+  } catch { return null; }
+}
+
+function renderLinks() {
+  $('#cLinks').textContent = state.links.length;
+  $('#linkEmpty').hidden = state.links.length > 0;
+  $('#linkList').innerHTML = state.links.map(l => `
+    <li class="link-item" data-id="${esc(l.id)}">
+      <button class="link-main" data-link="open" title="Abrir no navegador">
+        <span class="link-name">${esc(l.name)}</span>
+        <span class="link-url">${esc(l.url)}</span>
+      </button>
+      <button class="btn btn-ghost btn-sm" data-link="edit" aria-label="Editar ${esc(l.name)}">Editar</button>
+      <button class="btn btn-ghost btn-sm" data-link="remove" aria-label="Apagar ${esc(l.name)}">Apagar</button>
+    </li>`).join('');
+}
+
+async function storeLinks(next) {
+  const r = await api.saveLinks(next);
+  if (!r.ok) { toast('Não deu para guardar', r.error, 'error'); return false; }
+  state.links = next;
+  renderLinks();
+  return true;
+}
+
+function editLink(l) {
+  state.editingLink = l ? l.id : null;
+  $('#linkUrl').value = l ? l.url : '';
+  $('#linkName').value = l ? l.name : '';
+  $('#linkSubmit').textContent = l ? 'Salvar' : 'Guardar';
+  $('#linkCancel').hidden = !l;
+  $('#linkUrl').focus();
+}
+
+$('#linkForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const url = cleanUrl($('#linkUrl').value);
+  if (!url) { toast('Isso não parece um link', 'Cole o endereço do site, como https://exemplo.com', 'error'); $('#linkUrl').focus(); return; }
+  if (state.links.some(l => l.url === url && l.id !== state.editingLink)) { toast('Esse link já está guardado', '', 'info'); return; }
+  const name = $('#linkName').value.trim() || new URL(url).hostname.replace(/^www\./, '');
+  const next = state.editingLink
+    ? state.links.map(l => l.id === state.editingLink ? { ...l, url, name } : l)
+    : [{ id: String(Date.now()), url, name }, ...state.links];
+  if (await storeLinks(next)) editLink(null);
+});
+$('#linkCancel').onclick = () => editLink(null);
+
+$('#linkList').addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-link]');
+  if (!btn) return;
+  const l = state.links.find(x => x.id === btn.closest('li').dataset.id);
+  if (btn.dataset.link === 'edit') editLink(l);
+  else if (btn.dataset.link === 'open') { const r = await api.openLink(l.url); if (!r.ok) toast('Não deu para abrir', r.error, 'error'); }
+  else if (confirm(`Apagar o link “${l.name}”?`) && await storeLinks(state.links.filter(x => x !== l)) && state.editingLink === l.id) editLink(null);
+});
+
 // ---------- Avisos e progresso ----------
 const jobToasts = new Map();
 
@@ -328,7 +400,9 @@ $('#btnLibrary').onclick = async () => {
 document.querySelectorAll('.nav-item').forEach(btn => btn.onclick = () => {
   document.querySelectorAll('.nav-item').forEach(x => x.classList.toggle('is-active', x === btn));
   state.filter = btn.dataset.filter;
+  if (state.filter === 'links' && state.selected) closeDrawer();
   render();
+  if (state.filter === 'links') $('#linkUrl').focus();
 });
 
 let searchTimer;
@@ -339,7 +413,7 @@ $('#search').addEventListener('input', (e) => {
 $('#sort').onchange = (e) => { state.sort = e.target.value; render(); };
 
 document.addEventListener('keydown', (e) => {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('#search').focus(); $('#search').select(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (state.filter === 'links') $('.nav-item[data-filter="all"]').click(); $('#search').focus(); $('#search').select(); }
   else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'o') { e.preventDefault(); addBooks(); }
   else if (e.key === 'Escape') {
     if (state.selected) closeDrawer();
@@ -366,6 +440,9 @@ api.onKindle((drive) => {
 
 // ---------- Início ----------
 (async () => {
+  const saved = await api.links();
+  if (saved.ok) { state.links = saved.data; renderLinks(); }
+  else toast('Não consegui ler os links guardados', saved.error, 'error');
   const env = await api.env();
   if (env.ok) {
     $('#libPath').textContent = env.data.library;

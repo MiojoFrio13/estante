@@ -9,6 +9,8 @@ O Calibre continua instalado e faz o trabalho pesado por trás; o Estante só tr
   - por cabo: converte para AZW3 e copia para o aparelho (funciona com Kindles antigos, que aparecem como unidade de disco, e com os novos, que aparecem como dispositivo portátil/MTP)
   - pelo Send to Kindle da Amazon: converte para EPUB, abre a página oficial e a pasta com o arquivo
 
+Na aba **Links para baixar** ficam guardados os sites de onde você baixa livros; um clique abre no navegador.
+
 Também tem busca (Ctrl+K), filtros ("Prontos para o Kindle", "Precisam converter", "Recentes"), tema claro/escuro automático e leitura no leitor do Calibre.
 
 ## Requisitos
